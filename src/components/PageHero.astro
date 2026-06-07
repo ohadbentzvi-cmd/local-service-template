@@ -1,0 +1,29 @@
+---
+interface Props {
+  title: string;
+  subtitle?: string;
+  breadcrumb?: string;
+  image?: string;
+}
+const { title, subtitle, breadcrumb, image } = Astro.props;
+---
+
+<section style="background-color:#0F1F3D; padding:8rem 0 4rem; position:relative; overflow:hidden;">
+  {image && (
+    <div style="position:absolute; inset:0; z-index:0;">
+      <img src={image} alt="" loading="eager" decoding="async" style="width:100%; height:100%; object-fit:cover; opacity:0.15;" />
+      <div style="position:absolute; inset:0; background:linear-gradient(to right, rgba(15,31,61,0.95) 40%, rgba(15,31,61,0.7));"></div>
+    </div>
+  )}
+  <div class="container-xl" style="position:relative; z-index:1;">
+    {breadcrumb && (
+      <div style="margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem; font-size:0.875rem; color:rgba(255,255,255,0.5);">
+        <a href="/" style="color:rgba(255,255,255,0.5); text-decoration:none; transition:color 0.15s;" onmouseover="this.style.color='rgba(255,255,255,0.8)'" onmouseout="this.style.color='rgba(255,255,255,0.5)'">Home</a>
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        <span style="color:rgba(255,255,255,0.7);">{breadcrumb}</span>
+      </div>
+    )}
+    <h1 style="font-family:var(--font-display); font-weight:800; font-size:clamp(2rem, 4vw, 3.25rem); color:white; line-height:1.15; margin-bottom:1rem;">{title}</h1>
+    {subtitle && <p style="font-size:1.125rem; color:rgba(255,255,255,0.7); max-width:36rem; line-height:1.7; margin:0;">{subtitle}</p>}
+  </div>
+</section>

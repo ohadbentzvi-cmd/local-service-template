@@ -1,0 +1,56 @@
+---
+import { config } from '../config';
+---
+
+<section style="background:#F9FAFB; padding:3.5rem 0;">
+  <div class="container-xl">
+    <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:1.5rem;" class="stats-grid stagger">
+      {config.stats.map(stat => (
+        <div class="fade-up" style="background:white; border-radius:1.25rem; padding:2rem 1.5rem; text-align:center; border:1px solid #F3F4F6; box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+          <p
+            style={`font-family:var(--font-display); font-weight:800; font-size:clamp(2rem,5vw,3rem); color:${stat.color}; margin-bottom:0.375rem; line-height:1;`}
+            data-target={stat.value}
+            data-prefix={stat.prefix || ''}
+            data-suffix={stat.suffix || ''}
+            class="stat-num"
+          >
+            {stat.prefix || ''}{stat.value}{stat.suffix || ''}
+          </p>
+          <p style="color:#6B7280; font-size:0.9375rem; font-weight:500; margin:0;">{stat.label}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  @media (min-width: 1024px) {
+    .stats-grid { grid-template-columns: repeat(4, 1fr) !important; }
+  }
+</style>
+
+<script>
+  const statEls = document.querySelectorAll<HTMLElement>('.stat-num');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      obs.unobserve(entry.target);
+      const el = entry.target as HTMLElement;
+      const target = parseInt(el.dataset.target || '0', 10);
+      const prefix = el.dataset.prefix || '';
+      const suffix = el.dataset.suffix || '';
+      if (isNaN(target)) return;
+      let start = 0;
+      const duration = 1800;
+      const step = (timestamp: number) => {
+        if (!start) start = timestamp;
+        const progress = Math.min((timestamp - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = prefix + Math.floor(eased * target).toLocaleString() + suffix;
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }, { threshold: 0.3 });
+  statEls.forEach(el => obs.observe(el));
+</script>
